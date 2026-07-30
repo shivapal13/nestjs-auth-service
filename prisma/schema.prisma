@@ -1,0 +1,118 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      =env("DATABASE_URL")
+}
+
+enum Role{
+  SUPER_ADMIN
+  ADMIN
+  MANAGER
+  EMPLOYEE
+  CUSTOMER
+}
+
+enum UserStatus{
+  ACTIVE
+  SUSPENDED
+  PENDING_VERIFICATION
+}
+
+model User{
+  id   String    @id @default(uuid())
+  email String    @unique
+  passwordHash String 
+  phone  String?  @unique 
+  firstName  String?
+  lastName   String?
+  role        Role[]   @default([CUSTOMER])
+  status      UserStatus  @default(PENDING_VERIFICATION)
+
+  istwoFactorEnabled   Boolean  @default(false)
+  twoFactorSecret      String?
+
+  created_at    DateTime  @default(now())
+  updated_at     DateTime  @updatedAt
+  deleted_at    DateTime?
+
+  @@map("users")
+
+  sessions Session[]
+  customerrecord  CustomerRecord[]
+  userpermission UserPermission[]
+  passwordresettoken PasswordResetToken[]
+  emailverificationtoken EmailVerificationToken[]
+  
+}
+
+model Session{
+
+  id   String        @id @default(uuid())
+  userId  String  
+  tokenHash  String  @unique
+  userAgent  String?
+  ipAddress  String?
+  isRevoked  Boolean @default(false)
+  expireAt   DateTime
+  created_at  DateTime @default(now())
+  updated_at  DateTime  @updatedAt
+  user       User      @relation(fields: [userId],references: [id],onDelete: Cascade)
+
+@@map("sessions")
+
+}
+
+model Permission {
+  id              String           @id @default(uuid())
+  name            String           @unique 
+  description     String?
+  userPermissions UserPermission[]
+  @@map("permissions")
+}
+
+model UserPermission {
+  userId       String
+  permissionId String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, permissionId]) 
+   @@map("user_permissions")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  isUsed    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("password_reset_tokens")
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  isUsed    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("email_verification_tokens")
+}
+
+model CustomerRecord{
+  id   String   @id @default(uuid())
+  title String  
+  data String
+  ownerId  String
+
+  owner  User  @relation(fields: [ownerId],references: [id],onDelete: Cascade)
+}
+
+
