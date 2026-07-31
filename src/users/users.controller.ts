@@ -14,15 +14,15 @@ export class UsersController {
     constructor(private readonly userService:UsersService){}
 
 
-@UseGuards(RolesGuard)
+@UseGuards(JwtAuthGuards,RolesGuard)
 @Roles(Role.SUPER_ADMIN)
-@Patch('roles/:id')
+@Patch('role/:id')
 
 async updateRole(@Param('id') id:string,@Body() dto:UpdateRolesDto){
    return this.userService.updateRoles(id,dto)
 }
 
-@UseGuards(RolesGuard)
+@UseGuards(JwtAuthGuards,RolesGuard)
 @Roles(Role.SUPER_ADMIN)
 @Patch('status/:id')
 

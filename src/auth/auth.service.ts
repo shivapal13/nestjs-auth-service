@@ -108,9 +108,9 @@ export class AuthService {
       tokens
         };
     }
-    async generateTokens(userId:string,email:string,roles:string[]){
+    async generateTokens(userId:string,email:string,role:string[]){
 
-        const payload={sub:userId,email,roles};
+        const payload={sub:userId,email,role};
 
         const [accessToken,refreshToken]= await Promise.all([
             this.jwtservice.signAsync(payload,{
@@ -118,7 +118,7 @@ export class AuthService {
                 expiresIn:this.configservice.get<string>('JWT_ACCESS_EXPIRATION','15m') as any,
             }),
 
-            this.jwtservice.signAsync({sub:'userId'},
+            this.jwtservice.signAsync({sub:userId},
                 {
                     secret:this.configservice.get<string>('JWT_REFRESH_SECRET'),
                     expiresIn:this.configservice.get<string>('JWT_REFRESH_EXPIRATION','7d') as any,
@@ -191,8 +191,8 @@ export class AuthService {
   }
 };
 
-  async logout(userId:string,refreshToken:string){
-    const tokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
+  async logout(userId:string,dto:RefreshTokenDto){
+    const tokenHash = crypto.createHash('sha256').update(dto.refreshToken).digest('hex');
 
     await this.prisma.session.updateMany({
         where:{tokenHash,userId,isRevoked:false},
@@ -200,6 +200,8 @@ export class AuthService {
     });
     return {"message":"Logged out successfully from this device"}
   }
+
+
  async logoutAll(userId: string) {
   await this.prisma.session.updateMany({
     where: { userId, isRevoked: false },
@@ -207,6 +209,8 @@ export class AuthService {
   });
   return { message: 'Logged out successfully from all devices' };
 }
+
+
 async getActiveSessions(userId: string) {
   return this.prisma.session.findMany({
     where: { userId, isRevoked: false, expireAt: { gt: new Date() } },
@@ -301,7 +305,7 @@ async getActiveSessions(userId: string) {
     user: {
       id: user.id,
       email: user.email,
-      roles: user.role,
+      role: user.role,
       status: user.status,
     },
     tokens,
@@ -386,7 +390,7 @@ async SendVerificationToken(userId:string){
 
     const rawtoken=crypto.randomBytes(32).toString('hex')
     const expiresAt=new Date();
-    expiresAt.setDate(expiresAt.getHours()+24);
+    expiresAt.setHours(expiresAt.getHours()+24);
 
     await this.prisma.emailVerificationToken.create({
         data:{
@@ -406,7 +410,7 @@ async VerifyEmail(dto:VerifyEmailDto){
         where:{token:dto.token},
     });
 
-    if(!token || token.isUsed || token.expiresAt<new Date){
+    if(!token || token.isUsed || token.expiresAt<new Date()){
         throw new BadRequestException("Invalid token! plz enter a valid token")
     }
      await this.prisma.user.update({

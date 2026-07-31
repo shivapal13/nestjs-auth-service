@@ -28,7 +28,7 @@ async register(@Body() dto: RegisterDto) {
 @Post('login')
 async login(
   @Body() dto: LoginDto,
-  @Headers('userAgent') userAgent: string,
+  @Headers('user-agent') userAgent: string,
   @Ip() ipAddress: string,               
 ) {
   return this.authService.login(dto, userAgent, ipAddress);
@@ -43,11 +43,12 @@ async getprofile(@CurrentUser() user:any){
   };
 }
 
+
 @HttpCode(HttpStatus.OK)
 @Post('refresh-token')
 
 async refreshToken(@Body() dto:RefreshTokenDto,
-  @Headers('userAgent') userAgent:string,
+  @Headers('user-agent') userAgent:string,
   @Ip() ipAddress:string
 ){
   return this.authService.refreshToken(dto,userAgent,ipAddress);
@@ -58,7 +59,7 @@ async refreshToken(@Body() dto:RefreshTokenDto,
 @HttpCode(HttpStatus.OK)    
 @Post('logout')
 async logout(@CurrentUser('userId') userId:string ,@Body() dto:RefreshTokenDto ){
-  return await this.authService.logout(dto.refreshToken,userId)
+  return await this.authService.logout(userId,dto)
 }
 
 @HttpCode(HttpStatus.OK)
@@ -91,7 +92,7 @@ async enableTwoFactor(@CurrentUser('userId') userId:string, @Body() dto:EnableTw
 @Post('login/2fa')
 
 async loginTwoFactor(@Body() dto:LoginTwoFactorDto,
-@Headers('userAgent') userAgent:string,
+@Headers('user-agent') userAgent:string,
 @Ip() ipAddress:string,
 ){
 
@@ -141,7 +142,7 @@ async googleAuth(){}
 @UseGuards(GoogleAuthGuard)
 async googleAuthRedirect(
   @Req() req:Request ,
-  @Headers('userAgent') userAgent:string,
+  @Headers('user-agent') userAgent:string,
   @Ip() ipAddress:string){
     return this.authService.validateGoogleUser(req.user as any,userAgent,ipAddress)
 

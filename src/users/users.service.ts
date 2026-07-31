@@ -9,8 +9,8 @@ export class UsersService {
     async updateRoles(userId:string,dto:UpdateRolesDto){
         return this.prisma.user.update({
             where:{id:userId},
-            data:{role:dto.roles},
-            select:{id:true,email:true,roles:true}
+            data:{role:dto.role},
+            select:{id:true,email:true,role:true}
         });
 
     }

@@ -4,7 +4,7 @@ import { Role, UserStatus } from '@prisma/client';
 export class UpdateRolesDto {
   @IsArray()
   @IsEnum(Role, { each: true })
-  roles: Role[];
+  role: Role[];
 }
 
 export class UpdateStatusDto {

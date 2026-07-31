@@ -30,7 +30,7 @@ export class PermissionsGuard implements CanActivate {
     }
 
 
-    if (user.role && user.roles.includes(Role.SUPER_ADMIN)) {
+    if (user.role && user.role.includes(Role.SUPER_ADMIN)) {
       return true;
     }
 

@@ -33,7 +33,7 @@ export class OwnershipGuard implements CanActivate {
       return true;
     }
 
-    if (user.role && (user.roles.includes(Role.ADMIN) || user.role.includes(Role.SUPER_ADMIN))) {
+    if (user.role && (user.role.includes(Role.ADMIN) || user.role.includes(Role.SUPER_ADMIN))) {
       return true;
     }
 
